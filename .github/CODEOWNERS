@@ -1,0 +1,6 @@
+# Default code owners for SHIFTGUARD
+* @workspace-dev-arora
+/docs/ @workspace-dev-arora
+/backend/ @workspace-dev-arora
+/frontend/ @workspace-dev-arora
+/data/synthetic/ @workspace-dev-arora

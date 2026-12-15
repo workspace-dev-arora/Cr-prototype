@@ -1,0 +1,386 @@
+openapi: 3.1.0
+info:
+  title: SHIFTGUARD API
+  version: 0.1.0
+  description: >
+    MVP REST API contract for SHIFTGUARD (AI-Powered Financial Safety Net for Gig Workers).
+    All INR monetary fields use integer paise (e.g., 85000 = INR 850.00).
+    Forecasts are estimates and partner credit/insurance options are mocked in the MVP.
+servers:
+  - url: http://localhost:8000/api/v1
+    description: Local FastAPI server
+  - url: /api/v1
+    description: Relative API prefix
+
+tags:
+  - name: Auth
+  - name: Users
+  - name: Ledger
+  - name: Forecast & Risk
+  - name: Simulator
+  - name: Recommendations & Alerts
+  - name: Assistant
+
+components:
+  securitySchemes:
+    BearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+  schemas:
+    ErrorDetail:
+      type: object
+      required: [code, message, correlation_id]
+      properties:
+        code:
+          type: string
+          example: VALIDATION_ERROR
+        message:
+          type: string
+          example: amount_paise must be greater than zero
+        field:
+          type: string
+          nullable: true
+          example: amount_paise
+        correlation_id:
+          type: string
+          example: req_demo_123
+
+    ErrorResponse:
+      type: object
+      required: [error]
+      properties:
+        error:
+          $ref: "#/components/schemas/ErrorDetail"
+
+    OtpRequest:
+      type: object
+      required: [phone]
+      properties:
+        phone:
+          type: string
+          example: "+919876543210"
+        otp:
+          type: string
+          nullable: true
+          description: Provide to verify mock OTP; omit to request OTP
+
+    OtpResponse:
+      type: object
+      required: [status]
+      properties:
+        status:
+          type: string
+          example: verified
+        access_token:
+          type: string
+          nullable: true
+        token_type:
+          type: string
+          default: bearer
+
+    UserCreateRequest:
+      type: object
+      required: [name, city, work_type, language, fixed_monthly_cost_paise, consent_granted]
+      properties:
+        name:
+          type: string
+        city:
+          type: string
+          example: Bengaluru
+        work_type:
+          type: string
+          enum: [delivery, cab, other]
+        language:
+          type: string
+          enum: [en, hi]
+          default: hi
+        fixed_monthly_cost_paise:
+          type: integer
+          minimum: 0
+        consent_granted:
+          type: boolean
+        policy_version:
+          type: string
+          default: "v1.0"
+
+    IncomeCreateRequest:
+      type: object
+      required: [date, amount_paise, platform]
+      properties:
+        date:
+          type: string
+          format: date
+        amount_paise:
+          type: integer
+          minimum: 1
+        platform:
+          type: string
+          example: delivery_demo
+        hours_worked:
+          type: number
+          minimum: 0
+          maximum: 24
+
+    ExpenseCreateRequest:
+      type: object
+      required: [date, amount_paise, category]
+      properties:
+        date:
+          type: string
+          format: date
+        amount_paise:
+          type: integer
+          minimum: 1
+        category:
+          type: string
+          enum: [fuel, maintenance, food, rent, emi, medical, other]
+        note:
+          type: string
+          maxLength: 200
+
+    ForecastPoint:
+      type: object
+      required: [date, expected_paise, p10_paise, p90_paise, weather_factor]
+      properties:
+        date:
+          type: string
+          format: date
+        expected_paise:
+          type: integer
+          minimum: 0
+        p10_paise:
+          type: integer
+          minimum: 0
+        p90_paise:
+          type: integer
+          minimum: 0
+        weather_factor:
+          type: number
+          minimum: 0.3
+          maximum: 1.0
+        weather_signal_status:
+          type: string
+          enum: [live, cached, fallback_neutral]
+
+    SimulateRequest:
+      type: object
+      required: [scenario]
+      properties:
+        scenario:
+          type: string
+          enum: [bike_breakdown, income_drop, unexpected_expense, illness]
+        repair_cost_paise:
+          type: integer
+          minimum: 0
+        downtime_days:
+          type: integer
+          minimum: 0
+          maximum: 14
+        percent:
+          type: number
+          minimum: 0
+          maximum: 100
+        duration_days:
+          type: integer
+          minimum: 1
+          maximum: 14
+        amount_paise:
+          type: integer
+          minimum: 0
+        idle_days:
+          type: integer
+          minimum: 0
+          maximum: 14
+        medical_cost_paise:
+          type: integer
+          minimum: 0
+
+    AssistantRequest:
+      type: object
+      required: [question, language]
+      properties:
+        question:
+          type: string
+          maxLength: 500
+        language:
+          type: string
+          enum: [en, hi]
+
+paths:
+  /auth/otp:
+    post:
+      tags: [Auth]
+      summary: Request or verify mock phone OTP
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/OtpRequest"
+      responses:
+        "200":
+          description: OTP sent or verified with bearer token
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OtpResponse"
+
+  /users:
+    post:
+      tags: [Users]
+      summary: Onboard worker profile and capture explicit consent
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UserCreateRequest"
+      responses:
+        "201":
+          description: User profile created
+        "403":
+          description: Consent not granted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /users/me:
+    delete:
+      tags: [Users]
+      summary: Delete account and cascade-remove all user-linked records
+      security:
+        - BearerAuth: []
+      responses:
+        "204":
+          description: Account and user data deleted
+
+  /income:
+    post:
+      tags: [Ledger]
+      summary: Add daily income entry
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/IncomeCreateRequest"
+      responses:
+        "201":
+          description: Income entry saved
+        "422":
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    get:
+      tags: [Ledger]
+      summary: List income entries for authenticated user
+      security:
+        - BearerAuth: []
+      responses:
+        "200":
+          description: Income ledger entries
+
+  /expenses:
+    post:
+      tags: [Ledger]
+      summary: Add daily expense entry
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ExpenseCreateRequest"
+      responses:
+        "201":
+          description: Expense entry saved
+    get:
+      tags: [Ledger]
+      summary: List expense entries for authenticated user
+      security:
+        - BearerAuth: []
+      responses:
+        "200":
+          description: Expense ledger entries
+
+  /dashboard:
+    get:
+      tags: [Forecast & Risk]
+      summary: Get Safety Runway, risk level, 14-day forecast, and active alerts
+      security:
+        - BearerAuth: []
+      responses:
+        "200":
+          description: Dashboard summary
+
+  /forecast:
+    get:
+      tags: [Forecast & Risk]
+      summary: Get 14-day income forecast series with p10/p90 bounds
+      security:
+        - BearerAuth: []
+      responses:
+        "200":
+          description: Forecast series
+
+  /simulate:
+    post:
+      tags: [Simulator]
+      summary: Run an isolated financial shock simulation (no ledger mutation)
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SimulateRequest"
+      responses:
+        "200":
+          description: Simulation projection with before/after runway
+
+  /recommendations:
+    get:
+      tags: [Recommendations & Alerts]
+      summary: Get savings-first and clearly labelled mock partner recommendations
+      security:
+        - BearerAuth: []
+      responses:
+        "200":
+          description: Ranked recommendations
+
+  /assistant:
+    post:
+      tags: [Assistant]
+      summary: Ask a question grounded in de-identified financial context (<= 120 words)
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AssistantRequest"
+      responses:
+        "200":
+          description: Localized response with estimate disclaimer
+
+  /alerts:
+    get:
+      tags: [Recommendations & Alerts]
+      summary: List active and historical alerts with plain-language reason
+      security:
+        - BearerAuth: []
+      responses:
+        "200":
+          description: Alert list

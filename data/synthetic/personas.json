@@ -1,0 +1,48 @@
+{
+  "version": "1.0",
+  "note": "Synthetic hackathon demo personas only — not real user data.",
+  "personas": [
+    {
+      "id": "persona_ravi",
+      "name": "Ravi",
+      "age": 28,
+      "city": "Bengaluru",
+      "work_type": "delivery",
+      "language": "hi",
+      "fixed_monthly_cost_paise": 1200000,
+      "initial_savings_paise": 1200000,
+      "base_weekday_income_paise": 90000,
+      "weekend_multiplier": 1.25,
+      "daily_variable_expense_paise": 18000,
+      "history_days": 75
+    },
+    {
+      "id": "persona_imran",
+      "name": "Imran",
+      "age": 35,
+      "city": "Delhi",
+      "work_type": "cab",
+      "language": "en",
+      "fixed_monthly_cost_paise": 2100000,
+      "initial_savings_paise": 1800000,
+      "base_weekday_income_paise": 145000,
+      "weekend_multiplier": 1.2,
+      "daily_variable_expense_paise": 42000,
+      "history_days": 90
+    },
+    {
+      "id": "persona_anita",
+      "name": "Anita",
+      "age": 30,
+      "city": "Pune",
+      "work_type": "delivery",
+      "language": "hi",
+      "fixed_monthly_cost_paise": 950000,
+      "initial_savings_paise": 350000,
+      "base_weekday_income_paise": 78000,
+      "weekend_multiplier": 1.15,
+      "daily_variable_expense_paise": 15000,
+      "history_days": 60
+    }
+  ]
+}

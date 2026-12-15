@@ -1,0 +1,45 @@
+name: Bug Report
+description: Report a bug in SHIFTGUARD backend, frontend PWA, forecasting, simulator, or docs
+title: "[Bug]: "
+labels: ["bug", "triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting an issue! Please verify no real PII or secrets are included below.
+  - type: dropdown
+    id: component
+    attributes:
+      label: Component
+      options:
+        - Backend API (/api/v1)
+        - Forecast & Weather Layer
+        - Risk & Shock Simulator
+        - Recommendation Engine
+        - Multilingual AI Assistant
+        - Frontend PWA / i18n
+        - Synthetic Data / Docs
+    validations:
+      required: true
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened?
+      description: Clear description of the bug and expected vs actual behavior.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Seed persona (e.g. Ravi)
+        2. Call POST /api/v1/...
+        3. Observe error...
+    validations:
+      required: true
+  - type: input
+    id: test_case
+    attributes:
+      label: Related Requirement / Test Case ID (if any)
+      placeholder: "e.g., FR-05, TC-007"
