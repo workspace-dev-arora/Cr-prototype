@@ -1,5 +1,5 @@
 {
-  "version": "1.0",
+  "version": "1.1",
   "note": "Synthetic hackathon demo personas only — not real user data.",
   "personas": [
     {
@@ -11,10 +11,14 @@
       "language": "hi",
       "fixed_monthly_cost_paise": 1200000,
       "initial_savings_paise": 1200000,
+      "savings_target_paise": 2500000,
+      "daily_savings_cap_paise": 15000,
       "base_weekday_income_paise": 90000,
       "weekend_multiplier": 1.25,
       "daily_variable_expense_paise": 18000,
-      "history_days": 75
+      "history_days": 75,
+      "has_vehicle_cover": false,
+      "streak_days": 11
     },
     {
       "id": "persona_imran",
@@ -25,10 +29,14 @@
       "language": "en",
       "fixed_monthly_cost_paise": 2100000,
       "initial_savings_paise": 1800000,
+      "savings_target_paise": 4500000,
+      "daily_savings_cap_paise": 25000,
       "base_weekday_income_paise": 145000,
       "weekend_multiplier": 1.2,
       "daily_variable_expense_paise": 42000,
-      "history_days": 90
+      "history_days": 90,
+      "has_vehicle_cover": true,
+      "streak_days": 16
     },
     {
       "id": "persona_anita",
@@ -38,11 +46,34 @@
       "work_type": "delivery",
       "language": "hi",
       "fixed_monthly_cost_paise": 950000,
-      "initial_savings_paise": 350000,
+      "initial_savings_paise": 280000,
+      "savings_target_paise": 1800000,
+      "daily_savings_cap_paise": 10000,
       "base_weekday_income_paise": 78000,
       "weekend_multiplier": 1.15,
       "daily_variable_expense_paise": 15000,
-      "history_days": 60
+      "history_days": 60,
+      "has_vehicle_cover": false,
+      "streak_days": 4
+    },
+    {
+      "id": "persona_karthik",
+      "name": "Karthik",
+      "age": 24,
+      "city": "Hyderabad",
+      "work_type": "delivery",
+      "language": "en",
+      "fixed_monthly_cost_paise": 850000,
+      "initial_savings_paise": 900000,
+      "savings_target_paise": 1500000,
+      "daily_savings_cap_paise": 12000,
+      "base_weekday_income_paise": 82000,
+      "weekend_multiplier": 1.2,
+      "daily_variable_expense_paise": 16000,
+      "history_days": 10,
+      "sparse_history_demo": true,
+      "has_vehicle_cover": false,
+      "streak_days": 6
     }
   ]
 }

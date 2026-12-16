@@ -80,7 +80,8 @@ def main() -> None:
     results = [generate_persona_series(p, anchor_date, rng) for p in payload["personas"]]
     for item in results:
         persona = item["persona"]
-        assert len(item["income_entries"]) >= 60, "Expected 60-90 days of synthetic history"
+        min_days = 10 if persona.get("sparse_history_demo") else 60
+        assert len(item["income_entries"]) >= min_days, "Unexpected synthetic history length"
         assert all(e["amount_paise"] > 0 for e in item["income_entries"])
         assert all(e["amount_paise"] > 0 for e in item["expense_entries"])
         if args.check:
